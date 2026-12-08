@@ -29,6 +29,7 @@ internal sealed class AppConfig
     public bool AutoWatchDesktop { get; set; }
     public bool SingleClickLaunch { get; set; }
     public bool PanelsVisible { get; set; } = true;
+    public bool? StartWithWindows { get; set; }
     public List<PanelConfig> Panels { get; set; } = new();
 }
 

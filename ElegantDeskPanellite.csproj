@@ -13,9 +13,9 @@
     <Company>ElegantDeskPanellite</Company>
     <Product>ElegantDeskPanellite</Product>
     <Description>Ultra-lightweight Windows 11 desktop panel organizer</Description>
-    <PublishSingleFile>true</PublishSingleFile>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <PublishReadyToRun>true</PublishReadyToRun>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
 
 </Project>

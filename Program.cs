@@ -116,6 +116,7 @@ internal sealed class AppController : ApplicationContext
         var restoreLayoutItem = new ToolStripMenuItem("Restore Saved Layout");
         restoreLayoutItem.Click += (_, _) => RestoreSavedLayout();
 
+        EnsureStartupDefaultEnabled();
         var backupsMenu = new ToolStripMenuItem("Layout Backups");
         var saveSnapItem = new ToolStripMenuItem("Save Layout Snapshot Now...");
         saveSnapItem.Click += (_, _) => SaveLayoutSnapshotInteractive();
@@ -217,6 +218,10 @@ internal sealed class AppController : ApplicationContext
         foreach (var panelConfig in Config.Panels)
         {
             CreateAndRegisterPanelForm(panelConfig);
+        }
+        foreach (var panel in _panels)
+        {
+            if (panel.Visible) panel.Update();
         }
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -813,6 +818,27 @@ internal sealed class AppController : ApplicationContext
         catch { }
     }
 
+    private void EnsureStartupDefaultEnabled()
+    {
+        if (Config.StartWithWindows == false) return;
+        try
+        {
+            string? exePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exePath)) return;
+
+            using var key = Registry.CurrentUser.OpenSubKey(RunRegKeyPath, writable: true)
+                            ?? Registry.CurrentUser.CreateSubKey(RunRegKeyPath, writable: true);
+            key?.SetValue(RunValueName, $"\"{exePath}\"");
+
+            if (Config.StartWithWindows != true)
+            {
+                Config.StartWithWindows = true;
+                ConfigManager.Save(Config);
+            }
+        }
+        catch { }
+    }
+
     private static bool IsStartupEnabled()
     {
         try
@@ -838,6 +864,8 @@ internal sealed class AppController : ApplicationContext
             {
                 key.DeleteValue(RunValueName, throwOnMissingValue: false);
                 _startupMenuItem.Checked = false;
+                Config.StartWithWindows = false;
+                ConfigManager.Save(Config);
             }
             else
             {
@@ -846,6 +874,8 @@ internal sealed class AppController : ApplicationContext
                 {
                     key.SetValue(RunValueName, $"\"{exePath}\"");
                     _startupMenuItem.Checked = true;
+                    Config.StartWithWindows = true;
+                    ConfigManager.Save(Config);
                 }
             }
         }
